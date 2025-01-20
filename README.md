@@ -2,31 +2,36 @@
 
 In this repository Python code is provided for the solutions to the Buckley Leverett and polymer model equations.
 
-## Files
-The main code in the Python files:
+## Description
+The main code is in the Python files:
 * buckley_leverett_util.py
 * polymer_util.py
 
-For a quick analysis of the Buckley Leverett and polymer models the following Jupyter Lab notebooks can be used:
+For a quick analysis of the Buckley Leverett and polymer models the following Jupyter notebooks can be used:
 * buckley_leverett_deck.ipynb
 * polymer_deck.ipynb  
 
 This is an example of analysis plots that can be created: 
 ![](/images/Polymer_example.png)
 
+A more extensive analysis of the Buckley Leverett and polymer model equations is located in the Jupyter notebooks:
+* buckley_leverett_analysis.ipynb
+* polymer_analysis.ipynb
 
 ## Equations
+
+The equations below are solved in the code provided in this repository.
+
 ### Buckley Leverett equation
 
 The Buckley Leverett equation including gravity effects is given by:
 ```math
 \dfrac{A \phi}{q}\dfrac{\partial S_w}{\partial t} + \dfrac{\partial f_w}{\partial S_w}\dfrac{\partial S_w}{\partial x} =0
-$$
+```
 with the boundary an initial conditions:
-$$
+```math
 \begin{cases}
 S_w(x,0) = S_{wi}\\
-\\
 S_w(0,t) =S_{winj}\\
 \end{cases}
 ```
@@ -59,7 +64,6 @@ With the above the equation becomes:
 ```math
 \dfrac{\partial S_w}{\partial t_D} + \dfrac{\partial f_w}{\partial S_w}\dfrac{\partial S_w}{\partial x_D} =0
 ```
-
 
 ### The polymer model equation
 
@@ -127,3 +131,14 @@ By differentiating out the above equations and using the first equation to simpl
        \dfrac{f_w}{S_w + \frac{d a}{d C}} \dfrac{\partial C}{\partial x_D} &=0
 \end{cases}
 ```
+
+## Literature
+
+The following literature has been used in setting up and analysing the solutions:
+1) Buckley, S.E., and M.C. Leverett. “Mechanism of Fluid Displacement in Sands.” Transactions of the AIME 146, no. 01 (December 1, 1942): 107–16.
+2) Welge, H. J. “A Simplified Method for Computing Oil Recovery by Gas or Water Drive.” Trans, 1952, 91–98.
+3) Fayers, F. J., and R. L. Perrine. “Mathematical Description of Detergent Flooding in Oil Reservoirs.” In Fall Meeting of the Society of Petroleum Engineers of AIME, 1958.
+4) Pope, Gary A. “The Application of Fractional Flow Theory to Enhanced Oil Recovery.” SPE-7660-PA, June 1, 1980. 
+5) Johansen, Thormod, and Ragnar Winther. “The Solution of the Riemann Problem for a Hyperbolic System of Conservation Laws Modeling Polymer Flooding.” SIAM Journal on Mathematical Analysis 19, no. 3 (May 1988): 541–66. 
+6) LeVeque, Randall J. Finite Volume Methods for Hyperbolic Problems. 1st ed. Cambridge University Press, 2002.
+7) Lake, L.W., and Society of Petroleum Engineers (U.S.). Enhanced Oil Recovery. Society of Petroleum Engineers, 2010.
