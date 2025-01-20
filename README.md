@@ -32,7 +32,7 @@ with the boundary an initial conditions:
 ```math
 \begin{cases}
 S_w(x,0) = S_{wi}\\
-S_w(0,t) =S_{winj}\\
+S_w(0,t) = S_{winj}
 \end{cases}
 ```
 with $t \geq 0$ and $0 \leq x \leq L$.
@@ -53,7 +53,7 @@ The absolute permeability is denoted by $k$ and the dip angle by $\alpha$ (the a
 direction is anti-clockwise). Finally, $S_{winj}$ is the water saturation corresponding to pure water injection, i.e. $f_w = 1$ at $x=0$, 
 $S_{wi}$ is the initial water saturation in the 'reservoir'.
 
-For solving the Buckley Leverett equation he following dimensionless variables are introduced:
+For solving the Buckley Leverett equation the following dimensionless variables are introduced:
 ```math
 \begin{align}
 x_D &= \frac{x}{L}\\
@@ -108,7 +108,7 @@ C &= \frac{C_w}{C_{inj}}
 ```
 Moreover, it is convenient to introduce:
 ```math
-a = \frac{(1-\phi)}{\phi})\frac{\rho_s}{\rho_w} \frac{C_s}{C_{inj}}
+a = \frac{(1-\phi)}{\phi}\frac{\rho_s}{\rho_w} \frac{C_s}{C_{inj}}
 ```
 With the above the equations become:
 ```math
