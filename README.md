@@ -1,8 +1,20 @@
-# Solutions for the Buckley Leverett and polymer model equations
+# Solutions for the Buckley Leverett and polymer models
 
 In this repository Python code is provided for the solutions to the Buckley Leverett and polymer model equations.
 
-## Buckley Leverett equation
+## Files
+The main code in the Python files:
+* buckley_leverett_util.py
+* polymer_util.py
+
+For a quick analysis of the Buckley Leverett and polymer models the following Jupyter Lab notebooks can be used:
+* buckley_leverett_deck.ipynb
+* polymer_deck.ipynb
+This is an example of analysis plots that can be created: ![Example from the polymer model](/assets/images/Polymer_example.png)
+
+
+## Equations
+### Buckley Leverett equation
 
 The Buckley Leverett equation including gravity effects is given by:
 ```math
@@ -12,6 +24,7 @@ with the boundary an initial conditions:
 $$
 \begin{cases}
 S_w(x,0) = S_{wi}\\
+\\
 S_w(0,t) =S_{winj}\\
 \end{cases}
 ```
@@ -46,7 +59,7 @@ With the above the equation becomes:
 ```
 
 
-## The polymer model equation
+### The polymer model equation
 
 The polymer model with adsorption is described by the following equations:
 ```math
@@ -66,7 +79,7 @@ S_w(x,0) &= S_{wi} \\
 C(_wx,0) &= 0 
 \end{cases}
 ```
-with $t \geq 0$ and $ 0 \leq x \leq L$.
+with $t \geq 0$ and $0 \leq x \leq L$.
 
 In the above equations $S_w$, $C_w$ and $C_s$ are the water saturation, polymer mass fractions in the water resp. solid. Moreover, $u$ is the total fluid velocity,
 $\phi$ the porosity and $\rho_w$ and $\rho_s$ are the water resp. rock densities. $f_w$ is the fractional flow of water, given by:
@@ -89,7 +102,7 @@ C &= \frac{C_w}{C_{inj}}
 ```
 Moreover, it is convenient to introduce:
 ```math
-a &= \frac{(1-\phi)}{\phi})\frac{\rho_s}{\rho_w} \frac{C_s}{C_{inj}}
+a = \frac{(1-\phi)}{\phi})\frac{\rho_s}{\rho_w} \frac{C_s}{C_{inj}}
 ```
 With the above the equations become:
 ```math
