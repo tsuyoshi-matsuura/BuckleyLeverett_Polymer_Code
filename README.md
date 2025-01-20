@@ -9,8 +9,10 @@ The main code in the Python files:
 
 For a quick analysis of the Buckley Leverett and polymer models the following Jupyter Lab notebooks can be used:
 * buckley_leverett_deck.ipynb
-* polymer_deck.ipynb
-This is an example of analysis plots that can be created: ![Example from the polymer model](/assets/images/Polymer_example.png)
+* polymer_deck.ipynb  
+
+This is an example of analysis plots that can be created: 
+![](/images/Polymer_example.png)
 
 
 ## Equations
