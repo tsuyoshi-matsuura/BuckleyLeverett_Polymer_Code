@@ -1,6 +1,6 @@
-# Solutions for the Buckley Leverett and polymer models
+# Fractional flow solutions for the Buckley Leverett and polymer models
 
-In this repository Python code is provided for the solutions to the Buckley Leverett and polymer model equations.
+In this repository Python code is provided for the fractional flow solutions to the Buckley Leverett and polymer model equations.
 
 ## Description
 The main code is in the Python files:
@@ -14,7 +14,7 @@ For a quick analysis of the Buckley Leverett and polymer models the following Ju
 This is an example of analysis plots that can be created: 
 ![](/images/Polymer_example.png)
 
-A more extensive analysis of the Buckley Leverett and polymer model equations is located in the Jupyter notebooks:
+The following notebooks were used for the development, documentation and testing of the fractional flow solutions:
 * buckley_leverett_analysis.ipynb
 * polymer_analysis.ipynb
 
@@ -51,7 +51,7 @@ Moreover, $k_{rw}$ and $k_{ro}$ are the water resp. oil relative permeabilities,
 are the water resp. oil densities.. It is assumed that the relative permeabilities are only dependent on $S_w$. 
 The absolute permeability is denoted by $k$ and the dip angle by $\alpha$ (the angle is measured wrt the horizontal plane and the positive 
 direction is anti-clockwise). Finally, $S_{winj}$ is the water saturation corresponding to pure water injection, i.e. $f_w = 1$ at $x=0$, 
-$S_{wi}$ is the initial water saturation in the 'reservoir'.
+$S_{wi}$ is the initial water saturation in the reservoir.
 
 For solving the Buckley Leverett equation the following dimensionless variables are introduced:
 ```math
@@ -60,7 +60,7 @@ x_D &= \frac{x}{L}\\
 t_D &= \frac{u}{\phi L}t = \frac{Q_{inj}}{V_p} \\
 \end{align}
 ```
-With the above the equation becomes:
+With the above the Buckley Leverett equation becomes:
 ```math
 \dfrac{\partial S_w}{\partial t_D} + \dfrac{\partial f_w}{\partial S_w}\dfrac{\partial S_w}{\partial x_D} =0
 ```
@@ -95,7 +95,7 @@ f_w = \dfrac{u_w}{u} = \left. \dfrac{k_{rw}}{\mu_w} \middle/ \left( \dfrac{k_{rw
 ```
 where $u_w$ is the water velocity, $k_{rw}$ and $k_{ro}$ are the aqueous resp. oil relative permeabilities and $\mu_w$ and $\mu_{o}$ the aqueous resp. oil viscosities.
 It is assumed that the relative permeabilities are only dependent on $S_w$ and the aqeous viscosity only a function of $C_w$. 
-Finally, $S_{winj}$ is the water saturation corresponding to pure aqueous injection, i.e. $f_w = 1$ at $x=0$, $S_{wi}$ is the initial water saturation in the 'reservoir' 
+Finally, $S_{winj}$ is the water saturation corresponding to pure aqueous injection, i.e. $f_w = 1$ at $x=0$, $S_{wi}$ is the initial water saturation in the reservoir
 and $C_{inj}$ the mass fraction of polymer in the injection solution.
 
 The following dimensionless variables are introduced:
@@ -110,7 +110,7 @@ Moreover, it is convenient to introduce:
 ```math
 a = \frac{(1-\phi)}{\phi}\frac{\rho_s}{\rho_w} \frac{C_s}{C_{inj}}
 ```
-With the above the equations become:
+With the above the polymer model equations become:
 ```math
 \begin{cases}
  \dfrac{\partial}{\partial t_D} \left( S_w \right)+ \dfrac{\partial}{\partial x_D} \left( f_w \right)= 0 \\
@@ -141,4 +141,5 @@ The following literature has been used in setting up and analysing the solutions
 4) Pope, Gary A. “The Application of Fractional Flow Theory to Enhanced Oil Recovery.” SPE-7660-PA, June 1, 1980. 
 5) Johansen, Thormod, and Ragnar Winther. “The Solution of the Riemann Problem for a Hyperbolic System of Conservation Laws Modeling Polymer Flooding.” SIAM Journal on Mathematical Analysis 19, no. 3 (May 1988): 541–66. 
 6) LeVeque, Randall J. Finite Volume Methods for Hyperbolic Problems. 1st ed. Cambridge University Press, 2002.
-7) Lake, L.W., and Society of Petroleum Engineers (U.S.). Enhanced Oil Recovery. Society of Petroleum Engineers, 2010.
+7) Lake, L.W. Enhanced Oil Recovery. Society of Petroleum Engineers, 2010.
+8) Petrova, Yulia, Bradley J. Plohr, and Dan Marchesin. “Vanishing Adsorption Limit of Riemann Problem Solutions for the Polymer Model.” Journal of Hyperbolic Differential Equations 21, no. 02 (June 2024): 299–327.

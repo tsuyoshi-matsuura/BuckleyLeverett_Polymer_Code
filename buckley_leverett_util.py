@@ -149,8 +149,8 @@ class BuckleyLeverett(object):
     BuckleyLeverett to the desired value and update all calculations to reflect this change.
 
     Note that changing any of the other parameters in an instance of BuckleyLeverett will not
-    trigger a re-calculation, but can mess up the calculations. Therefore, it is recommended
-    to create a new instance of BuckleyLeverett if any of the parameters need to be changed.
+    trigger a re-calculation and can mess up the calculations. Therefore, it is recommended
+    to create a new instance of BuckleyLeverett if any of the other parameters need to be changed.
     '''
 
     def __init__(self, krwe=None, nw=None, Scw=None, kroe=None, no=None, Sorw=None,
@@ -158,7 +158,7 @@ class BuckleyLeverett(object):
                  eps_Sw1=1e-8, epsSvel =1e-8, xtol=1e-15,
                  params_dict=None, debug = False):
 
-        # If a dictionary is provided, use its values unless explicit values are provided
+        # If a dictionary is provided, use its values unless explicit values are provided via keywords
         if params_dict is not None:
             krwe = krwe if krwe is not None else params_dict.get('krwe')
             nw   = nw   if nw   is not None else params_dict.get('nw')
@@ -242,7 +242,7 @@ class BuckleyLeverett(object):
         # Calculate the end point mobility ratio = displacing fluid mobility / displaced fluid mobility
         self.MobWat = krwe/muw / (kroe/muo)
 
-        # The dataframes ff is used as lookup table for generating the rarefaction solution
+        # The dataframe ff is used as lookup table for generating the rarefaction solution
         Ss = np.linspace(self.Scw,1.0-self.Sorw,self.nSw)
         fws  = self.fw(Ss)
         dfws = self.dfw_S(Ss)
@@ -256,7 +256,7 @@ class BuckleyLeverett(object):
         else:
             # if gravity in included, the fractional flow curve can become larger than 1
             # for negative dip angles. Setting Swinj to 1-Sorw in these cases will result
-            # in backflow of water. To avoid this the injection saturation is set to the lowest
+            # in backflow of water. To avoid this, the injection saturation is set to the lowest
             # saturation value for which the fractional flow is 1 (note we rely on the fact that sw in 
             # ordered in inceasing order)
             self.Swinj = interpolate(1.0, self.ff.reset_index(names=['sw']), 'fw', 'sw')
@@ -268,7 +268,7 @@ class BuckleyLeverett(object):
         #   1) shock wave
         #   2) rarefaction wave
         #   3) rarefaction wave followed by a shock. Transition from rarefaction to
-        #     shock takes place in Sw=Sw1
+        #      shock takes place in Sw=Sw1
         self.Sw1, self.events = self.BL_events(self.Swinj,self.Swi,eps_Sw1=self.eps_Sw1,epsSvel=self.epsSvel,xtol=self.xtol)
         # Generate convex hull solution
         self.hull, self.box, self.vertices, self.wavetype, self.events_hull = self.convex_hull(self.Swinj, self.Swi)
@@ -297,7 +297,7 @@ class BuckleyLeverett(object):
         #   1) shock wave
         #   2) rarefaction wave
         #   3) rarefaction wave followed by a shock. Transition from rarefaction to
-        #     shock takes place in Sw=Sw1
+        #      shock takes place in Sw=Sw1
         self.Sw1, self.events = self.BL_events(self.Swinj,self.Swi,eps_Sw1=self.eps_Sw1,epsSvel=self.epsSvel,xtol=self.xtol)
         # Generate convex hull solution
         self.hull, self.box, self.vertices, self.wavetype, self.events_hull = self.convex_hull(self.Swinj, self.Swi)
@@ -335,7 +335,6 @@ class BuckleyLeverett(object):
     def dfw_S(self,Sw):
         '''
         The function dfw_S returns the derivative of the fractional flow function wrt Sw.
-        It depends on the water saturation.
         '''
         S = self.S_D(Sw)
         num = self.MobWat * S**(self.nw-1) * (1-S)**(self.no-1) * (self.nw*(1-S)+self.no*S)
@@ -350,7 +349,6 @@ class BuckleyLeverett(object):
     def dfw_S2(self,Sw):
         '''
         The function dfw_S2 returns the second derivative of the fractional flow function wrt Sw.
-        It depends on the water saturation Sw.
 
         This function is used to test convexity / concavity of the fractional flow curve in 
         the function BL_events.
@@ -384,7 +382,7 @@ class BuckleyLeverett(object):
     
     def shock_vel(self, Sw, Swst, epsSvel=1e-8):
         '''
-        The function shock_vel calculates the speed of the shock between Sw and Swst.
+        The function shock_vel calculates the speed of the shock from Sw to Swst.
 
         The parameter epsSvel is used to avoid having a singularity when Sw = Swst by returning
         the derivative value dfw/dSw(Swst) if (Sw-Swst) < epsSvel.
@@ -407,9 +405,9 @@ class BuckleyLeverett(object):
     def lam_shock(self, Sw,Swi,epsSvel=1e-8):
         '''
         The function lam_shock is used to determine the value for Sw
-        where the rarefaction speed matches the speed of the shock between Sw and Swi.
+        where the rarefaction speed matches the speed of the shock from Sw to Swi.
 
-        This function is used in the function find_events
+        This function is used in the function BL_events
 
         See function shock_vel for the parameter epsSvel
         '''
@@ -417,14 +415,16 @@ class BuckleyLeverett(object):
     
     def BL_events(self,Swinj,Swi,eps_Sw1=1e-8, epsSvel=1e-8, xtol=1e-15):
         '''
-        This function determines how the solution between Sw=Swinj and Sw=Swi looks like.
-        Three possible scenarios depending on the Swi value:
+        This function determines what the solution between Sw=Swinj and Sw=Swi looks like.
+        Three possible scenarios depending on the input parameters:
            1) shock wave         : 'events' = 'shock'
            2) rarefaction wave   : 'events' = 'rare'
            3) rarefaction + shock: 'events' = 'rare + shock'. Transition from rarefaction to shock
               takes place at Sw=Sw1
 
-        The function returns the scenario corresponding to the Swi value in 'events'. It also calculates
+        N.B.: this function only works for Swi < Swinj!
+
+        The function returns the corredponfing scenario in 'events'. It also calculates
         an Sw1 value, which is only relevant in the 'rare + shock' scenario.
 
         The parameter 'eps_Sw1' is used to avoid a 'rare + shock' solution with a very small
@@ -448,7 +448,7 @@ class BuckleyLeverett(object):
                 Sw_hi = Swinj - eps_Sw1
             else:
                 # If gravity is included and NG>0, there can be a part of the fractional flow curve
-                # where it is decreasing which can result in a two intersection points between the
+                # where it is decreasing with Sw which can result in a two intersection points between the
                 # shock speed and the rarefaction speed (the zeroes of lam_shock). We are looking 
                 # for the intersection point with the larger Sw value. This is achieved by setting the 
                 # lower bound for brentq to the Sw value where the derivative of fw is zero.
@@ -597,7 +597,7 @@ class BuckleyLeverett(object):
         # The solution is one of the following scenarios:
         #   a) rarefaction from Swinj to Swi
         #   b) shock from Swinj to Swi
-        #   c) rarefaction from Swinjwto Sw1, followed by shock from Sw1 to Swi
+        #   c) rarefaction from Swinj to Sw1, followed by shock from Sw1 to Swi
         #
         if t<=0:
             if x<=0:
@@ -618,7 +618,7 @@ class BuckleyLeverett(object):
                         return self.Swi
                 elif self.events == 'shock':
                     if ksi <= self.shock_vel(self.Swinj,self.Swi):
-                        # Sw2 upto the S-wave shock (C=0) from Sw2 to Swi occurs
+                        # Swinj until the shock from Swinj to Swi occurs
                         return self.Swinj
                     else:
                         return self.Swi
@@ -632,6 +632,11 @@ class BuckleyLeverett(object):
                         return self.Swi
                     
     def calc_Sol_hull(self, x,t):
+        '''
+        The function calculates the water saturation Sw at dimensionless position xD=x and
+        dimensionless time tD=t for an instance of BuckleyLeverett. 
+        The data generated by the function convex_hull are used for this purpose
+        '''
         if t<=0:
             if x<=0:
                 return self.Swinj
@@ -659,18 +664,15 @@ class BuckleyLeverett(object):
                     
     def calc_tB(self):
         '''
-        This function calculated the breakthrough time
+        This function calculates the breakthrough time
         '''
         if self.events == 'shock':
-            # Solution C
             v = self.shock_vel(self.Swinj, self.Swi)
             tB = 1.0/v
         elif self.events == 'rare + shock':
-            # Solution B
             v = self.shock_vel(self.Sw1,self.Swi)
             tB = 1.0/v
         else:
-            # Solution A
             v = self.dfw_S(self.Swi)
             tB = 1.0/v
         return tB
@@ -707,7 +709,7 @@ class BuckleyLeverett(object):
     def plot_profile(self, PVs, xstart=0.0, xend=1.0, ns = 101, eps=1e-4, sizex = 6, sizey = 4):
         '''
         This function plots the profile of the water saturation Sw
-        for the BuckleyLeverett instance in the interval xstart <= xD <= xend 
+        for a BuckleyLeverett instance in the interval xstart <= xD <= xend 
         at the PV(s) injected specified by PVs.
 
         Input:
@@ -716,6 +718,9 @@ class BuckleyLeverett(object):
         xstart: xD value at which the profile should start
         xend:   xD value at which the profile should end
         ns:     number of xD points in the profile
+        eps:    parameter used to ensure data for x close to a 'discontinuity'
+        sizex:  horizontal size of the plot
+        sizey:  vertical size of the plot
 
         The function returns:
         data:       the Sw profile data for the last profile plotted
@@ -729,6 +734,7 @@ class BuckleyLeverett(object):
             fig, ax = plt.subplots(figsize=(sizex,sizey))
             data = pd.Series()
             t = PV
+
             points = self.calc_quad_points(t, xstart, xend)
             if len(points)>=1:
                 xs = np.linspace(xstart,points[0]-eps,ns)
@@ -736,6 +742,7 @@ class BuckleyLeverett(object):
                 xs = np.append(xs,np.linspace(points[0]+eps,xend,10))
             else:
                 xs = np.linspace(xstart,xend,ns)
+            
             for x in xs:
                 data[x] = self.calc_Sol(x,t)
             ax.plot(data, 'b-', label='Sw profile')
@@ -782,6 +789,7 @@ class BuckleyLeverett(object):
         Input:
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
+        eps:        parameter used to ensure data for PV close to a 'discontinuity'
         ns:         number of "PV injected" points in the plot
         quad_eps:   tolerance parameter value used in the SciPy integration routine 'quad'
 
@@ -857,6 +865,7 @@ class BuckleyLeverett(object):
         Input:
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
+        eps:        parameter used to ensure data for PV close to a 'discontinuity'
         ns:         number of "PV injected" points in the plot
 
         The function returns:
@@ -893,6 +902,7 @@ class BuckleyLeverett(object):
         Input:
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
+        eps:        parameter used to ensure data for PV close to a 'discontinuity'
         ns:         number of "PV injected" points in the plot
 
         The function returns:
@@ -905,6 +915,7 @@ class BuckleyLeverett(object):
         def calc_BSW(fw):
             # This function calculates the water cut at surface conditions
             # Note that fw is the water cut at reservoir conditions
+            # fw is the water cut at reservoir conditions
             BSW = fw /( fw + self.Bw/self.Bo*(1.0-fw))
             return BSW
         
@@ -945,7 +956,7 @@ class BuckleyLeverett(object):
 
         The solution is one of the following scenarios
             a) rarefaction from Swinj to Swi
-            b) shock (from Swinj to Swi
+            b) shock from Swinj to Swi
             c) rarefaction from Swinj to Sw1, followed by a shock from Sw1 to Swi
 
         Input:

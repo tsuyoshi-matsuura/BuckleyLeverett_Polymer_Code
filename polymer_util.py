@@ -48,36 +48,34 @@ class FracFlow(object):
         krwe, nw, Scw:  water relperm
         kroe, no, Sorw: oil relperm
         muo, muw, mup:  viscosities of oil, water and polymer solution 
-                        polymer solution viscosity is at injection concentration
-        Bw, Bo:         formation volume factors of water resp. oil. They should
-                        be specified in rm3/sm3. They are only used for the calculation of
-                        the water cut at reservoir conditions.
+                        polymer solution viscosity is at injection concentration. The unit used is
+                        not relevant, as long as all three viscosities are specified in the same units.
         ad1, ad2:       adsorption parameter for Langmuir isotherm
+        Bw, Bo:         formation volume factors of water resp. oil. The unit used is not
+                        relevant, as long as both are specified in the same units.
+                        They are only used for the calculation of the water cut at surface conditions.
         nSw:            number of water saturation values used in the look-up
                         table for rarefaction wave calculations. By default nSw=5001.
         eps*, xtol:     numerical parameters, normally the default values are fine.
         debug:          flag to print debug information
-
-    For the input of the viscosity it is not relevant which unit is used, as long
-    as for all three viscosities the same unit is used.
         
     These parameters can either be set individually by keyword when calling FracFlow or
     using a dictionary 'params_dict'. Priority is given to setting the parameters
     via the keywords.
+    
+    The polymer concentration used in this class is the normalized polymer concentration:
+    C = polymer concentration / injection concentration
 
     When the polymer model is set up all calculations required to determine the fractional
     flow solution are performed assuming an initial water saturation equal to the connate
     water saturation: Swi = Scw.
     If the solution at another initial water saturation is required, it can be changed using
     the method 'set_Swi(Swi)' which will change the initial water saturation in the instance of
-    FracFlow to the desired value and update all calculations to reflect this change.
-
-    The polymer concentration used in this class is the normalized polymer concentration:
-    C = polymer concentration / injection concentration
+    FracFlow to the desired value and will update all calculations to reflect this change.
 
     Note that changing any of the other parameters in an instance of FracFlow will not
-    trigger a re-calculation, but can mess up the calculations. Therefore, it is recommended
-    to create a new instance of FracFlow if any of the parameters need to be changed.
+    trigger a re-calculation and can mess up the calculations. Therefore, it is recommended
+    to create a new instance of FracFlow if any of the other parameters need to be changed.
     '''
     
     def __init__(self, krwe=None, nw=None, Scw=None, kroe=None, no=None, Sorw=None,
@@ -85,7 +83,7 @@ class FracFlow(object):
                  eps_Sw1=1e-6, eps_Sw2=1e-6, eps_Sw3=1e-6, epsAds=1e-6, epsSvel=1e-6, xtol=1e-15,
                  params_dict=None, debug = False):
 
-        # If a dictionary is provided, use its values unless explicit values are provided
+        # If a dictionary is provided, use its values unless explicit values are provided via keywords
         if params_dict is not None:
             krwe = krwe if krwe is not None else params_dict.get('krwe')
             nw   = nw   if nw   is not None else params_dict.get('nw')
@@ -131,7 +129,6 @@ class FracFlow(object):
         self.ad2  = ad2   # adsorption parameter Langmuir isotherm
         self.Bw   = Bw    # water formation volume factor
         self.Bo   = Bo    # oil formation volume factor
-        self.muw  = muw   # water viscosity
         self.nSw  = nSw   # number of saturation values in the lookup tables for rarefaction
 
         # Parameter checking
@@ -197,7 +194,7 @@ class FracFlow(object):
         # Calculate the relative change in aqueous phase viscosity due to polymer
         self.delMu = (mup - muw)/muw
 
-        # The dataframes ffC0 and ffC1 are used as lookup tables when generating the S-wave rarefaction
+        # The dataframes ffC0 and ffC1 are used as lookup tables for generating the S-wave rarefaction
         # solution for C=0 resp. C=1
         Ss = np.linspace(self.Scw,1.0-self.Sorw,self.nSw)
         fws  = self.fw(Ss,C=0)
@@ -243,6 +240,7 @@ class FracFlow(object):
         # For no>1, the scheme described above always holds. However, for no=1 the intersection point Sw1 does not always exist,
         # because dfw/dSw(Sw=1-Sorw,C=1) is not equal to zero. In this case, the solution is as follows:
         #  1) C-wave shock from (Sw=1-Sorw,C=1) to (Sw=Sw2,C=0). Sw2 is determined as described above.
+        #     Note that Sw2 can be equal to 1-Sorw. In such a case the C-wave shock only changes the C value and Sw remains constant.
         #  2) S-wave (C=0) from (Sw=Sw2,C=0) to (Sw=Swi,C=0). This part depends on Swi and can be of three types:
         #     a) S-wave shock (C=0)
         #     b) S-wave rarefaction (C=0)
@@ -256,7 +254,7 @@ class FracFlow(object):
             #     the speeds at the intersection point match: Sw = Sw1.
             #  2) the S-wave integral curve through (Sw=1-Sorw,C=1) and a C-wave integral curve, such that
             #     the speeds at the intersection point match Sw = Sw1_IC.
-            #     Sw1_IC is not used in the fractional flow solution
+            #     Sw1_IC is not used in the fractional flow solution, but is used in the more detailed analysis work.
             #
             # eps_Sw1 is introduced to avoid the spurious solution Sw=Scw
             self.Sw1    = brentq(lambda Sw: self.lamS_shockC(Sw,epsAds=1e-8),self.Scw+self.eps_Sw1,1.0-self.Sorw,xtol=self.xtol)
@@ -352,7 +350,7 @@ class FracFlow(object):
                     print('no=1 branch: events =', self.events)
                     print(f'no=1 branch: Sw3 = {self.Sw3:.8e}') 
             else:
-                # If no solution for Sw1 was found, there is no initial S-wve rarefaction (C=1) and the solution starts with a C-wave shock
+                # If no solution for Sw1 was found, there is no initial S-wave rarefaction (C=1) and the solution starts with a C-wave shock
                 # from (Sw=1-Sorw,C=1) to (Sw=Sw2,C=0) (like step B). The solution after the C-wave shock is determined as in the no>1 case (step C).
                 if debug:
                     print('no=1 branch: S_rareC_1 =', self.S_rare_C1)
@@ -366,6 +364,7 @@ class FracFlow(object):
                     # eps_Sw2 is introduced to avoid the spurious solution Sw=1-Sorw
                     self.Sw2 =  brentq(lambda Sw: self.hugo(Sw,C=0.0,Sst=(1.0-self.Sorw),Cst=1.0,epsAds=self.epsAds), self.Scw, 1.0-self.Sorw-self.eps_Sw2)
                 except ValueError as e:
+                    # In this case the C-wave shock only changes the C-value; Sw remains unchanged.
                     self.Sw2 = 1.0 - self.Sorw
                 if self.debug:
                     print(f'no=1 branch: Sw2  = {self.Sw2:.8e}')
@@ -843,8 +842,8 @@ class FracFlow(object):
             # The solution consists of:
             #   1) S-wave rarefaction (C=1) from Swinj to Sw1: is skipped if 'S_rare_C1' is False in which case
             #      Sw1 is the same as Swinj
-            #   2) C-wave shock from (Sw=Sw1,C=1) to (Sw=Sw2,C=0). Note that the speed of the S-wave 
-            #     rarefactin (C=1) above (if present) matches the speed of the C-wave shock.
+            #   2) C-wave shock from (Sw=Sw1,C=1) to (Sw=Sw2,C=0). Note that the speed of the front of the S-wave 
+            #     rarefaction (C=1) above (if present) matches the speed of the C-wave shock.
             #   3) One of the following scenarios depending on Swi
             #       a) S-wave rarefaction (C=0) from Sw2 to Swi
             #       b) S-wave shock (C=0) from Sw2 to Swi
@@ -913,7 +912,7 @@ class FracFlow(object):
             else:
                 ksi =x/t
                 if ksi <= self.lamS(self.Swinj,C=1):
-                    # Note self.lam1(self.Sinj,C=1) = 0, so Swinj is stationary
+                    # Note self.lam1(self.Swinj,C=1) = 0, so Swinj is stationary
                     return self.Swinj
                 elif ksi <= self.lamS(self.Sw1_hi,C=1):
                     # S-wave rarefaction C=1, runs from Swinj to Sw1_hi
@@ -1064,6 +1063,15 @@ class FracFlow(object):
         This is done by identifying the x-coordinates where the profile switches
         from rarefactions to shocks and vice versa.
         The xs data is made detailed in the rarefactions and less detailed elsewhere.
+
+        Input:
+        xstart, xend:   start and end values for x for determining 'points' and 'xs'
+        eps:            parameter used to ensure data for x close to a switch point
+        ns:             controls the number of data in 'xs'
+
+        Output:
+        points['x'].to_list(): 'points' data for the 'quad' integration function
+        xs:                     x data points for profile plotting
         '''
         # The 'points' dataframe tracks the switch points between rarefactions
         # and shocks. It also tracks whether higher resolution x data is required
@@ -1150,6 +1158,9 @@ class FracFlow(object):
         xstart: xD value at which the profile should start
         xend:   xD value at which the profile should end
         ns:     number of xD points in the profile
+        eps:    parameter used to ensure data for x close to a switch point
+        sizex:  horizontal size of plot
+        sizey:  vertical size of plot
 
         The function returns:
         data:       the Sw profile data for the last profile plotted
@@ -1166,17 +1177,6 @@ class FracFlow(object):
             dataC = pd.Series()
             t = PV
 
-            # points = self.calc_quad_points(t, xstart, xend)
-            # if len(points) >=1:
-            #     nx = int(ns/len(points))
-            #     xs = np.linspace(xstart,points[0]-eps,nx)
-            #     xs = np.append(xs,[points[0]])
-            #     for i in range(1,len(points)):
-            #         xs = np.append(xs, np.linspace(points[i-1]+eps,points[i]-eps,nx))
-            #         xs = np.append(xs, [points[i]])
-            #     xs = np.append(xs,np.linspace(points[-1]+eps,xend, nx))
-            # else:
-            #     xs = np.linspace(xstart,xend,ns)
             points, xs = self.calc_quad_points(t, xstart, xend, eps, ns)
 
             for x in xs:
@@ -1190,18 +1190,25 @@ class FracFlow(object):
             ax.set_title(f'{PV:4.2f} PV injected')
             ax.legend()
             ax.grid()
-            plt.show()
 
         return data, dataC, fig, ax
 
     def calc_PVs(self, PVstart=0.0, PVend=2.0, eps = 1e-4, ns=101):
         '''
-        This function is generates an array PVs for plotting the time/injected PV based
+        This function generates an array PVs for plotting the time/'injected PV' based
         data in 'plot_Savg_Integration', 'plot_Savg' and 'plot_RF'.
 
         This is done by identifying the moments where the profile switches
         from rarefactions to shocks and vice versa.
-        The PVs data is made detailed in the rarefactions and less detailed elsewhere.
+        The PVs data is made detailed in the rarefaction periods and less detailed elsewhere.
+
+        Input:
+        PVstart, PVend: start and end values for tD/PV for determining the array PVs
+        eps:            parameter used to ensure data for tD/PV close to a switch point
+        ns:             controls the number of data in 'PVs'
+
+        Output:
+        PVs:            PV data points for plotting
         '''
         # The 'tBs' dataframe tracks the switch points between rarefactions
         # and shocks. It also tracks whether higher resolution time data is required
@@ -1287,6 +1294,7 @@ class FracFlow(object):
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
         ns:         number of "PV injected" points in the plot
+        eps:        parameter used to ensure data for tD/PV close to a switch point
         quad_eps:   tolerance parameter value used in the SciPy integration routine 'quad'
 
         The function returns:
@@ -1357,6 +1365,7 @@ class FracFlow(object):
         Input:
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
+        eps:        parameter used to ensure data for tD/PV close to a switch point
         ns:         number of "PV injected" points in the plot
 
         The function returns:
@@ -1387,6 +1396,7 @@ class FracFlow(object):
         Input:
         PVstart:    start value of PV injected in the plot
         PVend:      end value of PV injected in the plot
+        eps:        parameter used to ensure data for tD/PV close to a switch point
         ns:         number of "PV injected" points in the plot
 
         The function returns:
