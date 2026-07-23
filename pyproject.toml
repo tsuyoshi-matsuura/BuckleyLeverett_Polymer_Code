@@ -1,0 +1,14 @@
+[project]
+name = "buckleyleverett-polymer-code"
+version = "0.1.0"
+description = "Fractional flow solutions for the Buckley Leverett and polymer models"
+readme = "README.md"
+requires-python = ">=3.13.9"
+dependencies = [
+    "jupyterlab>=4.6.2",
+    "matplotlib>=3.11.1",
+    "numpy>=2.5.1",
+    "pandas>=3.0.3",
+    "plotly>=6.9.0",
+    "scipy>=1.18.0",
+]

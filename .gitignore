@@ -1,7 +1,10 @@
-# Byte-compiled / optimized / DLL files
+# Python-generated files
 __pycache__/
-*.py[cod]
-*$py.class
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
 
 $ Take out the pdf files
 01_Buckley_Leverett_Polymer_Summary.pdf
@@ -13,8 +16,6 @@ $ Take out the pdf files
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# pickle files
-*.pickle
+# Virtual environments
+.venv
 
-.virtual_documents
-.vscode
