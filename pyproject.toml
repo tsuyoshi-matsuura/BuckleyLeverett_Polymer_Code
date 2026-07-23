@@ -9,6 +9,5 @@ dependencies = [
     "matplotlib>=3.11.1",
     "numpy>=2.5.1",
     "pandas>=3.0.3",
-    "plotly>=6.9.0",
     "scipy>=1.18.0",
 ]
